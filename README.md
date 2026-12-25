@@ -1,84 +1,57 @@
-# 🎵 YoutubePlayListDownload
+# 🎵 Descargador de YouTube (MP3 / MP4)
 
-## 📄 Descripción
-
-`YoutubePlayListDownload` es una herramienta en Python que permite descargar listas de reproducción completas o videos individuales de YouTube en formato MP3. Utiliza la librería `yt_dlp` para gestionar las descargas y `ffmpeg` para la conversión de formatos.
+Aplicación web local para descargar música y vídeos de YouTube con una cola visual. Pegas enlaces, playlists o una simple lista de canciones y se van descargando solas.
 
 ## 🌟 Características
 
-- 📺 Descarga videos individuales de YouTube en formato MP3.
-- 📜 Descarga listas de reproducción completas de YouTube en formato MP3.
-- 🗂️ Guarda los archivos en una carpeta específica definida por el usuario.
-- 🔍 Permite seleccionar desde qué número de canción empezar la descarga en una playlist.
-- ⚙️ Interfaz de línea de comandos fácil de usar con opciones interactivas.
+- 📺 Vídeos sueltos y playlists completas (un elemento en la cola por vídeo).
+- 📝 Listas de canciones en texto: busca cada una en YouTube y descarga el primer resultado.
+- 💿 Álbumes completos con `Álbum: Artista - Nombre`, cada uno en su propia carpeta.
+- 🎚️ MP3 (320, 192 o 128 kbps) o MP4 (de 360p a 4K).
+- 📊 Progreso, velocidad y tiempo restante, con opción de cancelar o reintentar.
+- ▶️ Reproductor integrado y acceso directo a la carpeta (Windows).
+- 💾 La cola se guarda y continúa al volver a abrir el programa.
 
 ## 🛠️ Requisitos
 
-- 🐍 Python 3.7 o superior.
-- `yt-dlp` librería de Python para la descarga de videos de YouTube.
-- `ffmpeg` para la conversión de audio.
+- Python 3.10 o superior
+- [ffmpeg](https://ffmpeg.org/) en el PATH (en Windows: `winget install Gyan.FFmpeg`)
 
 ## 📦 Instalación
 
-1. Clona este repositorio en tu máquina local:
-
-   ```bash
-   git clone https://github.com/d3lion/YoutubePlayListDownload.git
-   ```
-
-2. Navega al directorio del proyecto:
-
-   ```bash
-   cd YoutubePlayListDownload
-   ```
-
-3. Instala las dependencias necesarias:
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-4. Asegúrate de tener `ffmpeg` instalado en tu sistema. Puedes descargarlo desde [aquí](https://ffmpeg.org/download.html).
+```bash
+git clone https://github.com/d3lion/YoutubePlayListDownloaderMP3.git
+cd YoutubePlayListDownloaderMP3
+pip install -r requirements.txt
+```
 
 ## 🚀 Uso
 
-Para usar `YoutubePlayListDownload`, simplemente ejecuta el script principal y sigue las instrucciones interactivas:
+En Windows, doble clic en `Abrir Descargador.bat`. En cualquier sistema:
 
 ```bash
-python main.py
+python app.py
 ```
 
-### ⚙️ Opciones
+Se abre `http://127.0.0.1:5055` en el navegador. Los archivos se guardan en `descargas/`.
 
-- `1. Descargar un solo MP3`: Permite descargar un solo video de YouTube en formato MP3.
-- `2. Descargar una playlist completa`: Permite descargar todos los videos de una lista de reproducción de YouTube en formato MP3.
+### Ejemplo de lista
 
-### Ejemplo de Uso
+```text
+Mis canciones:
+1. Queen - Bohemian Rhapsody (5:55)
+2. Estopa - Como Camarón
+Álbum: C. Tangana - El Madrileño
+https://www.youtube.com/watch?v=jNQXAC9IVRw
+```
 
-1. Ejecuta el script principal:
-   ```bash
-   python main.py
-   ```
+Se ignoran numeraciones, viñetas, duraciones, cabeceras y canciones repetidas. Escribir «Artista - Canción» mejora los resultados.
 
-2. Selecciona la opción deseada (`1` o `2`).
-3. Introduce la URL de YouTube.
-4. Especifica el nombre de la carpeta donde se guardarán los archivos MP3.
-5. Si seleccionas la opción `2`, introduce el número desde el cual deseas comenzar la descarga.
+## ❓ Problemas frecuentes
 
-## Contribución
+- **Ha dejado de descargar:** actualiza yt-dlp con `pip install -U yt-dlp`.
+- **«Sign in to confirm your age»:** los vídeos con restricción de edad no se pueden descargar.
 
-¡Las contribuciones son bienvenidas! Por favor, sigue estos pasos para contribuir:
+## ⚖️ Aviso
 
-1. Haz un fork del repositorio.
-2. Crea una rama para tu feature (`git checkout -b feature/nueva-feature`).
-3. Realiza tus cambios y haz commit (`git commit -am 'Añadir nueva feature'`).
-4. Sube a tu fork (`git push origin feature/nueva-feature`).
-5. Crea un nuevo Pull Request.
-
-## 📜 Licencia
-
-Este proyecto está licenciado bajo la Licencia MIT. Consulta el archivo `LICENSE` para más detalles.
-
-## 📧 Contacto
-
-Para cualquier consulta o sugerencia, por favor contacta a d3lion@example.com.
+Pensado para uso personal. Descarga solo contenido para el que tengas permiso y respeta los derechos de autor y las condiciones de YouTube.

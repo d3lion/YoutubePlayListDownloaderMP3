@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Descargador YouTube</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --panel2: #1e222b; --borde: #2a2f3a;
+    --texto: #e7e9ee; --suave: #8b93a3; --acento: #ff3b47; --acento2: #ff6b74;
+    --ok: #34c77b; --aviso: #f0b429; --err: #ff5d5d; --info: #4ea1ff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--texto);
+         font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
+  .envoltura { max-width: 980px; margin: 0 auto; padding: 24px 16px 60px; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  header .logo { width: 34px; height: 24px; border-radius: 7px; background: var(--acento);
+                 display: grid; place-items: center; }
+  header .logo::after { content: ""; border-left: 10px solid #fff; border-top: 6px solid transparent;
+                        border-bottom: 6px solid transparent; margin-left: 3px; }
+  h1 { font-size: 20px; margin: 0; font-weight: 600; }
+  header .carpeta { margin-left: auto; }
+
+  .panel { background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 16px; }
+  textarea { width: 100%; min-height: 64px; resize: vertical; background: var(--panel2); color: var(--texto);
+             border: 1px solid var(--borde); border-radius: 8px; padding: 10px 12px; font: inherit; outline: none; }
+  textarea:focus { border-color: var(--acento); }
+  .fila { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+  .segmento { display: inline-flex; background: var(--panel2); border: 1px solid var(--borde); border-radius: 8px; padding: 3px; }
+  .segmento button { background: none; border: 0; color: var(--suave); padding: 6px 16px; border-radius: 6px;
+                     font: inherit; font-weight: 600; cursor: pointer; }
+  .segmento button.activo { background: var(--acento); color: #fff; }
+  select { background: var(--panel2); color: var(--texto); border: 1px solid var(--borde); border-radius: 8px;
+           padding: 7px 10px; font: inherit; }
+  .btn { background: var(--panel2); color: var(--texto); border: 1px solid var(--borde); border-radius: 8px;
+         padding: 7px 14px; font: inherit; cursor: pointer; white-space: nowrap; }
+  .btn:hover { border-color: var(--suave); }
+  .btn.primario { background: var(--acento); border-color: var(--acento); color: #fff; font-weight: 600; margin-left: auto; }
+  .btn.primario:hover { background: var(--acento2); }
+  .pista { color: var(--suave); font-size: 12px; margin-top: 8px; }
+
+  .cabecera-cola { display: flex; align-items: center; gap: 10px; margin: 26px 0 10px; }
+  .cabecera-cola h2 { font-size: 15px; margin: 0; }
+  .contadores { color: var(--suave); font-size: 13px; }
+  .cabecera-cola .btn { margin-left: auto; }
+
+  .item { display: grid; grid-template-columns: 132px 1fr auto; gap: 14px; align-items: center;
+          background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 10px; margin-bottom: 8px; }
+  .mini { width: 132px; aspect-ratio: 16/9; border-radius: 8px; background: var(--panel2) center/cover no-repeat;
+          position: relative; overflow: hidden; }
+  .mini .dur { position: absolute; right: 4px; bottom: 4px; background: rgba(0,0,0,.8); font-size: 11px;
+               padding: 1px 5px; border-radius: 4px; }
+  .info { min-width: 0; }
+  .titulo { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta { color: var(--suave); font-size: 12px; display: flex; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
+  .chip { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; letter-spacing: .3px; }
+  .chip.mp3 { background: #4ea1ff22; color: var(--info); }
+  .chip.mp4 { background: #ff3b4722; color: var(--acento2); }
+  .barra { height: 6px; background: var(--panel2); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .barra > div { height: 100%; background: var(--acento); width: 0; transition: width .4s; }
+  .estado { font-size: 12px; margin-top: 5px; color: var(--suave); }
+  .estado.completado { color: var(--ok); } .estado.error { color: var(--err); }
+  .estado.convirtiendo { color: var(--aviso); } .estado.descargando { color: var(--texto); }
+  .item.completado .barra > div { background: var(--ok); }
+  .item.convirtiendo .barra > div { background: var(--aviso); animation: pulso 1s infinite alternate; }
+  @keyframes pulso { to { opacity: .45; } }
+  .acciones { display: flex; gap: 6px; }
+  .icono { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 8px; cursor: pointer;
+           background: var(--panel2); border: 1px solid var(--borde); color: var(--texto); font-size: 15px; }
+  .icono:hover { border-color: var(--suave); }
+  .reproductor { grid-column: 1 / -1; }
+  .reproductor video, .reproductor audio { width: 100%; border-radius: 8px; background: #000; max-height: 420px; }
+  .vacio { text-align: center; color: var(--suave); padding: 40px 0; border: 1px dashed var(--borde); border-radius: 12px; }
+  .aviso { color: var(--err); font-size: 13px; margin-top: 8px; min-height: 1em; }
+
+  @media (max-width: 640px) {
+    .item { grid-template-columns: 96px 1fr; }
+    .mini { width: 96px; }
+    .acciones { grid-column: 1 / -1; justify-content: flex-end; }
+    .btn.primario { margin-left: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="envoltura">
+  <header>
+    <div class="logo"></div>
+    <h1>Descargador YouTube</h1>
+    <button class="btn carpeta" id="abrirCarpeta" title="">📁 Abrir carpeta</button>
+  </header>
+
+  <div class="panel">
+    <textarea id="enlaces" placeholder="Pega enlaces de YouTube o una lista de canciones (una por línea, p. ej. «Artista - Canción») y pulsa Enter…"></textarea>
+    <div class="fila">
+      <div class="segmento" id="formato">
+        <button data-f="mp3" class="activo">MP3</button>
+        <button data-f="mp4">MP4</button>
+      </div>
+      <select id="calidad"></select>
+      <button class="btn primario" id="anadir">Añadir a la cola</button>
+    </div>
+    <div class="pista">Enter añade · Shift+Enter nueva línea · Las playlists se separan en un elemento por vídeo · Los nombres de canciones se buscan en YouTube y se baja el primer resultado · «Álbum: Artista - Nombre» baja el álbum entero en su carpeta.</div>
+    <div class="aviso" id="aviso"></div>
+  </div>
+
+  <div class="cabecera-cola">
+    <h2>Cola</h2>
+    <span class="contadores" id="contadores"></span>
+    <button class="btn" id="limpiar">Limpiar terminados</button>
+  </div>
+  <div id="cola"></div>
+</div>
+
+<script>
+const CALIDADES = {
+  mp3: [["320", "320 kbps"], ["192", "192 kbps"], ["128", "128 kbps"]],
+  mp4: [["mejor", "Mejor calidad"], ["2160", "4K"], ["1080", "1080p"], ["720", "720p"], ["480", "480p"], ["360", "360p"]],
+};
+const ESTADOS = { en_cola: "En cola", descargando: "Descargando", convirtiendo: "Procesando con ffmpeg…",
+                  completado: "Completado", error: "Error", cancelado: "Cancelado" };
+let formato = leer("formato", "mp3");
+const abiertos = new Set();
+const $ = (s) => document.querySelector(s);
+
+function leer(k, d) { try { return localStorage.getItem(k) || d; } catch { return d; } }
+function escribir(k, v) { try { localStorage.setItem(k, v); } catch {} }
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function dur(s) { if (!s) return ""; s = Math.round(s); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
+  return (h ? h + ":" + String(m).padStart(2,"0") : m) + ":" + String(x).padStart(2,"0"); }
+
+function pintarFormato() {
+  document.querySelectorAll("#formato button").forEach(b => b.classList.toggle("activo", b.dataset.f === formato));
+  const guardada = leer("calidad_" + formato, CALIDADES[formato][formato === "mp3" ? 1 : 0][0]);
+  $("#calidad").innerHTML = CALIDADES[formato].map(([v, t]) =>
+    `<option value="${v}" ${v === guardada ? "selected" : ""}>${t}</option>`).join("");
+}
+$("#formato").onclick = (e) => { if (e.target.dataset.f) { formato = e.target.dataset.f; escribir("formato", formato); pintarFormato(); } };
+$("#calidad").onchange = () => escribir("calidad_" + formato, $("#calidad").value);
+
+async function api(metodo, ruta, cuerpo) {
+  const r = await fetch(ruta, { method: metodo, headers: { "Content-Type": "application/json" },
+                                body: cuerpo ? JSON.stringify(cuerpo) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+
+async function anadir() {
+  const urls = $("#enlaces").value.trim();
+  if (!urls) return;
+  try {
+    await api("POST", "/api/cola", { urls, formato, calidad: $("#calidad").value });
+    $("#enlaces").value = ""; $("#aviso").textContent = "";
+    refrescar();
+  } catch (e) { $("#aviso").textContent = e.message; }
+}
+$("#anadir").onclick = anadir;
+$("#enlaces").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); anadir(); } });
+$("#enlaces").addEventListener("paste", () => setTimeout(() => {
+  // si se pega un enlace suelto, se añade directamente
+  const v = $("#enlaces").value.trim();
+  if (v && /^https?:\/\/\S+$/.test(v)) anadir();
+}, 0));
+$("#limpiar").onclick = () => api("POST", "/api/limpiar").then(refrescar);
+$("#abrirCarpeta").onclick = () => api("POST", "/api/abrir", {});
+
+function tarjeta(t) {
+  const activo = t.estado === "descargando" || t.estado === "convirtiendo";
+  let detalle = ESTADOS[t.estado];
+  if (t.estado === "descargando") detalle += ` · ${t.progreso.toFixed(1)}%` + (t.velocidad ? ` · ${t.velocidad}` : "") + (t.eta ? ` · quedan ${t.eta}` : "");
+  if (t.estado === "error") detalle += ": " + t.error;
+  const botones = [];
+  if (t.estado === "completado") {
+    botones.push(`<button class="icono" data-a="ver" title="Reproducir">▶</button>`);
+    botones.push(`<button class="icono" data-a="mostrar" title="Mostrar en carpeta">📂</button>`);
+  }
+  if (t.estado === "en_cola" || activo) botones.push(`<button class="icono" data-a="cancelar" title="Cancelar">✕</button>`);
+  if (t.estado === "error" || t.estado === "cancelado") botones.push(`<button class="icono" data-a="reintentar" title="Reintentar">↻</button>`);
+  if (!activo) botones.push(`<button class="icono" data-a="quitar" title="Quitar de la lista">🗑</button>`);
+  const src = `/archivo/${t.id}`;
+  const reproductor = abiertos.has(t.id) && t.estado === "completado"
+    ? `<div class="reproductor">${t.formato === "mp3" ? `<audio controls src="${src}"></audio>` : `<video controls src="${src}"></video>`}</div>` : "";
+  return `<div class="item ${t.estado}" data-id="${t.id}">
+    <div class="mini" style="${t.miniatura ? `background-image:url('${esc(t.miniatura)}')` : ""}">${t.duracion ? `<span class="dur">${dur(t.duracion)}</span>` : ""}</div>
+    <div class="info">
+      <div class="titulo" title="${esc(t.titulo)}">${esc(t.titulo)}</div>
+      <div class="meta"><span class="chip ${t.formato}">${t.formato.toUpperCase()}</span>
+        <span>${t.formato === "mp3" ? t.calidad + " kbps" : (t.calidad === "mejor" ? "Mejor calidad" : t.calidad + "p")}</span>
+        ${t.canal ? `<span>${esc(t.canal)}</span>` : ""}${t.busqueda && t.busqueda !== t.titulo ? `<span title="Texto que se buscó en YouTube">🔍 ${esc(t.busqueda)}</span>` : ""}${t.tamano ? `<span>${t.tamano}</span>` : ""}</div>
+      <div class="barra"><div style="width:${t.estado === "completado" ? 100 : t.progreso}%"></div></div>
+      <div class="estado ${t.estado}">${esc(detalle)}</div>
+    </div>
+    <div class="acciones">${botones.join("")}</div>
+    ${reproductor}
+  </div>`;
+}
+
+let firmaReproductores = "";
+async function refrescar() {
+  let datos;
+  try { datos = await api("GET", "/api/cola"); } catch { $("#contadores").textContent = "Sin conexión con el servidor"; return; }
+  const ts = datos.trabajos;
+  $("#abrirCarpeta").title = datos.carpeta;
+  const n = (e) => ts.filter(t => t.estado === e).length;
+  $("#contadores").textContent = ts.length
+    ? `${n("descargando") + n("convirtiendo")} activas · ${n("en_cola")} en cola · ${n("completado")} completadas` + (n("error") ? ` · ${n("error")} con error` : "")
+    : "";
+  // no redibuja mientras hay un reproductor abierto que no ha cambiado, para no cortar la reproducción
+  const cola = $("#cola");
+  if (!ts.length) { cola.innerHTML = `<div class="vacio">La cola está vacía. Pega un enlace arriba para empezar.</div>`; return; }
+  const html = ts.map(tarjeta).join("");
+  if (abiertos.size) {
+    ts.forEach(t => {
+      const el = cola.querySelector(`.item[data-id="${t.id}"]`);
+      const nuevo = document.createElement("div"); nuevo.innerHTML = tarjeta(t);
+      const nodo = nuevo.firstElementChild;
+      if (el && abiertos.has(t.id) && el.querySelector(".reproductor")) return; // conserva el reproductor
+      if (el) el.replaceWith(nodo); else cola.appendChild(nodo);
+    });
+    cola.querySelectorAll(".item").forEach(el => { if (!ts.some(t => t.id === el.dataset.id)) el.remove(); });
+  } else {
+    cola.innerHTML = html;
+  }
+}
+
+$("#cola").onclick = async (e) => {
+  const b = e.target.closest("[data-a]"); if (!b) return;
+  const id = b.closest(".item").dataset.id;
+  const a = b.dataset.a;
+  if (a === "ver") {
+    if (abiertos.has(id)) { abiertos.delete(id); b.closest(".item").querySelector(".reproductor")?.remove(); }
+    else abiertos.add(id);
+  }
+  else if (a === "mostrar") await api("POST", "/api/abrir", { id });
+  else if (a === "cancelar") await api("POST", `/api/cola/${id}/cancelar`);
+  else if (a === "reintentar") await api("POST", `/api/cola/${id}/reintentar`);
+  else if (a === "quitar") { abiertos.delete(id); await api("DELETE", `/api/cola/${id}`); }
+  refrescar();
+};
+
+pintarFormato();
+refrescar();
+setInterval(refrescar, 1000);
+</script>
+</body>
+</html>

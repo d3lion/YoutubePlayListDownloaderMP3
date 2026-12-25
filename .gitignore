@@ -1,0 +1,12 @@
+# Datos personales y descargas
+descargas/
+listas/
+cola.json
+cola.tmp
+
+# Python
+__pycache__/
+*.pyc
+env/
+venv/
+.venv/
